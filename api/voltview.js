@@ -317,6 +317,106 @@ module.exports = async function handler(req, res) {
       }
 
       const source = String(body.source || "UNKNOWN").slice(0, 80);
+      // ======================================================
+// PENGHITUNG RUN HOURS DI BACKEND
+// ======================================================
+
+let runtimeResult;
+
+if (source === "PM2100_MODBUS") {
+
+  runtimeResult = await sql`
+    WITH previous AS MATERIALIZED (
+      SELECT
+        id,
+        total_runtime_seconds,
+        last_received_at,
+        last_power_w
+      FROM energy_runtime_state
+      WHERE id = 1
+      FOR UPDATE
+    ),
+
+    elapsed AS (
+      SELECT
+        id,
+        total_runtime_seconds,
+        last_power_w,
+        EXTRACT(
+          EPOCH FROM (NOW() - last_received_at)
+        ) AS elapsed_seconds
+      FROM previous
+    ),
+
+    calculated AS (
+      SELECT
+        id,
+
+        total_runtime_seconds +
+        CASE
+          WHEN elapsed_seconds > 0
+            AND elapsed_seconds <= ${RUN_HOURS_MAX_GAP_SECONDS}
+            AND last_power_w > ${RUN_HOURS_THRESHOLD_W}
+          THEN elapsed_seconds
+          ELSE 0
+        END AS new_total_runtime_seconds
+
+      FROM elapsed
+    ),
+
+    updated AS (
+      UPDATE energy_runtime_state AS state
+      SET
+        total_runtime_seconds =
+          calculated.new_total_runtime_seconds,
+
+        last_received_at = NOW(),
+
+        last_power_w = ${values[2]},
+
+        updated_at = NOW()
+
+      FROM calculated
+      WHERE state.id = calculated.id
+
+      RETURNING state.total_runtime_seconds
+    )
+
+    SELECT total_runtime_seconds
+    FROM updated
+  `;
+
+} else {
+
+  // Data simulasi tidak menambah jam operasi.
+  runtimeResult = await sql`
+    SELECT total_runtime_seconds
+    FROM energy_runtime_state
+    WHERE id = 1
+    LIMIT 1
+  `;
+}
+
+if (!runtimeResult.length) {
+  throw new Error(
+    "Data Run Hours tidak ditemukan."
+  );
+}
+
+const totalRuntimeSeconds = Number(
+  runtimeResult[0].total_runtime_seconds
+);
+
+if (!Number.isFinite(totalRuntimeSeconds)) {
+  throw new Error("Nilai Run Hours tidak valid.");
+}
+
+// Masukkan hasil ke posisi kolom run_hours.
+values[19] = totalRuntimeSeconds / 3600;
+
+console.log(
+  `[RUN HOURS] ${values[19].toFixed(3)} jam`
+);
 
       // ------------------------------------------------------
       // INSERT / UPDATE BERDASARKAN INTERVAL 30 MENIT
