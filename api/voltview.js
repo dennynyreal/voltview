@@ -207,6 +207,11 @@ const rangeIntervals = {
   week: "7 days",
   month: "30 days"
 };
+// Ambang awal panel dianggap sedang berbeban.
+const RUN_HOURS_THRESHOLD_W = 100;
+
+// Maksimal jeda antar-pengiriman yang boleh dihitung.
+const RUN_HOURS_MAX_GAP_SECONDS = 30;
 
 function getRange(req) {
   const range = req.query.range;
