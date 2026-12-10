@@ -13,7 +13,7 @@ const COLUMNS = [
   'id', 'measured_at', 'voltage', 'current_a', 'power_w', 'energy_kwh',
   'frequency_hz', 'power_factor', 'source', 'voltage_ln_r', 'voltage_ln_s',
   'voltage_ln_t', 'voltage_ll_rs', 'voltage_ll_st', 'voltage_ll_tr',
-  'current_r', 'current_s', 'current_t', 'current_n', 'reactive_power_kvar',
+  'current_r', 'current_s', 'current_t', 'reactive_power_kvar',
   'apparent_power_kva', 'reactive_energy_kvarh', 'run_hours', 'avg_load_percent',
 ];
 
@@ -36,7 +36,7 @@ const LABELS = {
   current_r: 'Arus Fasa R (A)',
   current_s: 'Arus Fasa S (A)',
   current_t: 'Arus Fasa T (A)',
-  current_n: 'Arus Netral (A)',
+  // current_n: 'Arus Netral (A)',
   reactive_power_kvar: 'Daya Reaktif (kvar)',
   apparent_power_kva: 'Daya Semu (kVA)',
   reactive_energy_kvarh: 'Energi Reaktif (kvarh)',
@@ -60,7 +60,7 @@ const METRICS = [
   ['current_r', 'Arus Fasa R', 'A'],
   ['current_s', 'Arus Fasa S', 'A'],
   ['current_t', 'Arus Fasa T', 'A'],
-  ['current_n', 'Arus Netral', 'A'],
+  // ['current_n', 'Arus Netral', 'A'],
   ['reactive_power_kvar', 'Daya Reaktif', 'kvar'],
   ['apparent_power_kva', 'Daya Semu', 'kVA'],
   ['reactive_energy_kvarh', 'Energi Reaktif', 'kvarh'],
@@ -70,7 +70,7 @@ const METRICS = [
 
 const WIDTHS = [
   10, 23, 15, 14, 18, 19, 16, 16, 17, 19, 19, 19,
-  19, 19, 19, 16, 16, 16, 16, 21, 20, 21, 15, 21,
+  19, 19, 19, 16, 16, 16, 21, 20, 21, 15, 21,
 ];
 
 const COLORS = {
